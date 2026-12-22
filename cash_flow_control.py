@@ -1,111 +1,125 @@
 import math
 
-# Lê e valida o valor digitado, aceitando vírgula ou ponto como decimal
-def ler_valor():
+
+# Reads and validates the entered amount, accepting comma or dot as the decimal separator
+def read_amount():
     while True:
-        entrada = input('Digite o valor (ex: 25,50): ').strip().replace(' ', '')
+        amount_input = input('Enter the amount (e.g., 25,50): ').strip().replace(' ', '')
 
-        if not entrada:
-            print("Valor inválido. Digite um número.")
+        if not amount_input:
+            print("Invalid amount. Enter a number.")
             continue
 
-        if entrada.count(',') > 1:
-            print("Valor inválido. Use apenas uma vírgula para os centavos.")
+        if amount_input.count(',') > 1:
+            print("Invalid amount. Use only one comma for the cents.")
             continue
 
-        if ',' in entrada:
-            # Formato brasileiro: pontos são milhar, vírgula é decimal
-            normalizado = entrada.replace('.', '').replace(',', '.')
+        if ',' in amount_input:
+            # Brazilian format: dots are thousands separators, comma is the decimal separator
+            normalized = amount_input.replace('.', '').replace(',', '.')
         else:
-            # Sem vírgula: o ponto (se houver) já é o decimal
-            normalizado = entrada
+            # No comma: the dot (if present) is already the decimal separator
+            normalized = amount_input
 
         try:
-            valor = float(normalizado)
+            amount = float(normalized)
         except ValueError:
-            print("Digite apenas números.")
+            print("Enter numbers only.")
             continue
 
-        if not math.isfinite(valor):
-            print("Valor inválido. Por favor, digite um número finito.")
-        elif valor <= 0:
-            print("Valor inválido. Por favor, digite um número positivo.")
+        if not math.isfinite(amount):
+            print("Invalid amount. Please enter a finite number.")
+        elif amount <= 0:
+            print("Invalid amount. Please enter a positive number.")
         else:
-            return valor
+            return amount
 
 
-def registrar_lancamento(lancamentos):
+# Prompts for type, description, and amount and appends the transaction to the list
+def register_transaction(transactions):
+    # Type: repeats until 1 or 2 is entered
     while True:
         try:
-            tipo = int(input('Digite o tipo de lançamento (1 para entrada, 2 para saída): '))
-            if tipo not in [1, 2]:
-                print("Tipo inválido. Por favor, digite 1 ou 2.")
+            type = int(input('Enter the transaction type (1 for inflow, 2 for outflow): '))
+            if type not in [1, 2]:
+                print("Invalid type. Please enter 1 or 2.")
             else:
                 break
         except ValueError:
-            print('Digite um número válido para o tipo de lançamento.')
+            print('Enter a valid number for the transaction type.')
+
+    # Description: repeats until non-empty
     while True:
-        descricao = input('Digite a descrição do lançamento: ').strip()
-        if not descricao:
-            print("Descrição inválida. Por favor, digite uma descrição.")
+        description = input('Enter the transaction description: ').strip()
+        if not description:
+            print("Invalid description. Please enter a description.")
         else:
             break
-    valor = ler_valor()
-    lancamento = {'tipo': tipo, 'descricao': descricao, 'valor': valor}
-    lancamentos.append(lancamento)
+
+    # Amount: reading and validation are handled in read_amount()
+    amount = read_amount()
+
+    transaction = {'type': type, 'description': description, 'amount': amount}
+    transactions.append(transaction)
 
 
-def mostrar_extrato(lancamentos):
-    print("\n=== EXTRATO DE LANÇAMENTOS ===")
-    if not lancamentos:
-        print("Nenhum lançamento registrado.")
+# Displays all transactions (or warns that there are none)
+def show_statement(transactions):
+    print("\n=== TRANSACTION STATEMENT ===")
+    if not transactions:
+        print("No transactions recorded.")
         return
-    for lancamento in lancamentos:
-        if lancamento['tipo'] == 1:
-            tipo_descricao = "Entrada"
+
+    for transaction in transactions:
+        if transaction['type'] == 1:
+            type_label = "Inflow"
         else:
-            tipo_descricao = "Saída"
-        print(f"Tipo: {tipo_descricao}, Descrição: {lancamento['descricao']}, Valor: {lancamento['valor']:.2f}")
+            type_label = "Outflow"
+        print(f"Type: {type_label}, Description: {transaction['description']}, Amount: {transaction['amount']:.2f}")
+
     print("===============================")
 
-    
-def calcular_saldo(lancamentos):
-    saldo = 0
-    for lancamento in lancamentos:
-        if lancamento['tipo'] == 1:
-            saldo += lancamento['valor']
-        elif lancamento['tipo'] == 2:
-            saldo -= lancamento['valor']
-    return saldo
+
+# Sums inflows (type 1), subtracts outflows (type 2), and returns the balance
+def calculate_balance(transactions):
+    balance = 0
+    for transaction in transactions:
+        if transaction['type'] == 1:
+            balance += transaction['amount']
+        elif transaction['type'] == 2:
+            balance -= transaction['amount']
+    return balance
 
 
-lancamentos = []
+# List that stores all transactions (each one is a dictionary)
+transactions = []
 
 
+# Main menu: repeats until the user selects 0
 while True:
-    print("\n=== CONTROLE DE CAIXA ===")
-    print("1 - Registrar lançamento")
-    print("2 - Ver extrato")
-    print("3 - Calcular saldo")
-    print("0 - Sair")
+    print("\n=== CASH CONTROL ===")
+    print("1 - Record transaction")
+    print("2 - View statement")
+    print("3 - Calculate balance")
+    print("0 - Exit")
 
-    opcao = input("Escolha uma opção: ")
+    option = input("Choose an option: ")
 
-    if opcao == "1": 
-        registrar_lancamento(lancamentos)
-    elif opcao == "2": 
-        mostrar_extrato(lancamentos)
-    elif opcao == "3":
-        saldo = calcular_saldo(lancamentos)
-        print(f"Saldo: {saldo:.2f}")
-        if saldo < 0: 
-            print("Saldo negativo! Atenção aos gastos.")
-        elif saldo == 0: 
-            print("Saldo zerado!")
-        else: 
-            print("Saldo positivo! Continue assim.")
-    elif opcao == "0":
-        print("Até mais!")
+    if option == "1":
+        register_transaction(transactions)
+    elif option == "2":
+        show_statement(transactions)
+    elif option == "3":
+        balance = calculate_balance(transactions)
+        print(f"Balance: {balance:.2f}")
+        if balance < 0:
+            print("Negative balance! Watch your spending.")
+        elif balance == 0:
+            print("Zero balance!")
+        else:
+            print("Positive balance! Keep it up.")
+    elif option == "0":
+        print("See you later!")
         break
-    else: 
-        print("Opção inválida, tente novamente.")
+    else:
+        print("Invalid option, please try again.")
